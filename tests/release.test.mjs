@@ -1,17 +1,17 @@
 import assert from "node:assert/strict";
-import { readFile, stat } from "node:fs/promises";
+import { access, readFile, stat } from "node:fs/promises";
 import test from "node:test";
 
 const readText = (path) => readFile(new URL(`../${path}`, import.meta.url), "utf8");
 
-test("Firebase release is isolated on the dedicated Studio Super site", async () => {
-  const config = JSON.parse(await readText("firebase.json"));
-  assert.equal(config.hosting.site, "knight-studio-super");
-  assert.equal(config.hosting.public, "docs");
-  assert.equal(config.hosting.rewrites, undefined);
-  const headers = config.hosting.headers.flatMap((entry) => entry.headers);
-  assert(headers.some((entry) => entry.key === "Content-Security-Policy" && entry.value.includes("connect-src 'self'")));
-  assert(headers.some((entry) => entry.key === "X-Frame-Options" && entry.value === "DENY"));
+test("repository has no Knight or Firebase deployment binding", async () => {
+  for (const path of [".firebaserc", "firebase.json", "scripts/verify-firebase.mjs"]) {
+    await assert.rejects(access(new URL(`../${path}`, import.meta.url)), `${path} must remain absent`);
+  }
+  const packageJson = await readText("package.json");
+  const readme = await readText("README.md");
+  assert.doesNotMatch(packageJson, /firebase|knight-ai-av/i);
+  assert.doesNotMatch(readme, /knight-studio-super|studiosuper\.knightaiav\.com/i);
 });
 
 test("offline shell stays local and caches only same-origin files", async () => {

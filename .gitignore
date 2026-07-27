@@ -1,6 +1,5 @@
 node_modules/
 dist/
-.firebase/
 .playwright-cli/
 output/
 .DS_Store
