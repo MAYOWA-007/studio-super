@@ -1,6 +1,6 @@
 # Studio Super
 
-Studio Super is an open-source, static session-notes and production-handoff app. It runs entirely in the browser with no backend service, no database server, no login, and no external API calls.
+Studio Super is a static session-notes and production-handoff app. It runs entirely in the browser with no backend service, no database server, no login, and no external API calls.
 
 ## Features
 
@@ -15,7 +15,6 @@ Studio Super is an open-source, static session-notes and production-handoff app.
 - Font options for the interface and PDF export
 - PDF, CSV, Markdown, production JSON, and full-workspace JSON exports
 - Installable PWA shell with a same-origin offline cache
-- Dedicated Firebase Hosting release with strict security headers
 - GitHub Pages friendly static build
 
 ## Privacy
@@ -49,21 +48,27 @@ npm run build
 
 The production site is generated into `docs/` so GitHub Pages can serve it from the main branch.
 
-The same static build is also published to the isolated Firebase Hosting site at
-`https://knight-studio-super.web.app`. The Firebase release does not add a
-backend, authentication, telemetry, or remote data storage.
-
 ## Verification
 
 ```powershell
 npm run verify
-npm run verify:firebase
 ```
 
-`verify` checks the generated identity, privacy boundary, Firebase isolation,
-offline shell, tests, and production build. `verify:firebase` compares every
-shipped file byte-for-byte with the live Firebase release and confirms that
-source/configuration files are not public.
+`verify` checks the generated identity, browser-only privacy boundary, offline
+shell, tests, and production build.
+
+## Infrastructure boundary
+
+This repository has no Firebase project binding or Knight AI+AV deployment
+configuration. Dated Firebase files under `release-receipts/` are immutable
+historical rollback evidence, not active deployment instructions.
+
+## Provenance status
+
+This repository is frozen for source-provenance review because the project was
+developed partly in connection with corporate employment. The existing license,
+history, and contributor record are preserved without modification; this
+infrastructure-only change does not make a new ownership or licensing claim.
 
 ## License
 

@@ -10,8 +10,7 @@
     "preview": "vite preview --host 127.0.0.1",
     "test": "node --test tests/*.test.mjs",
     "verify:brand": "node scripts/verify-brand.mjs",
-    "verify": "npm run verify:brand && npm test && npm run build",
-    "verify:firebase": "node scripts/verify-firebase.mjs"
+    "verify": "npm run verify:brand && npm test && npm run build"
   },
   "dependencies": {
     "jspdf": "^4.2.1",
