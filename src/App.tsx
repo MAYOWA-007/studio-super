@@ -33,7 +33,7 @@
   X,
   type LucideIcon
 } from "lucide-react";
-import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
+import { type ReactNode, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   exportCsv,
   exportMarkdown,
@@ -757,6 +757,134 @@ function NameAutocomplete({
         )}
       </div>
     </label>
+  );
+}
+
+interface ProductionTitleFieldProps {
+  value: string;
+  placeholder: string;
+  onChange: (value: string) => void;
+  ariaLabel: string;
+}
+
+/* Keep in sync with .v4-title-fit-text in styles-v21-growth.css. */
+const titleFitLineHeight = 1.14;
+const titleFitMaxLines = 2;
+const titleFitMinFontPx = 10;
+
+function fitProductionTitle(box: HTMLElement, text: HTMLElement, source: HTMLElement) {
+  const availableWidth = box.clientWidth;
+  const availableHeight = box.clientHeight;
+  if (!availableWidth || !availableHeight) {
+    return;
+  }
+
+  const sourceStyle = window.getComputedStyle(source);
+  const maxFontPx = Number.parseFloat(sourceStyle.fontSize);
+  if (!Number.isFinite(maxFontPx) || maxFontPx <= 0) {
+    return;
+  }
+  text.style.fontFamily = sourceStyle.fontFamily;
+  text.style.fontWeight = sourceStyle.fontWeight;
+  text.style.letterSpacing = sourceStyle.letterSpacing;
+
+  // Measure as a plain block: the two-line clamp would hide the overflow this needs to see.
+  text.style.display = "block";
+  text.style.setProperty("-webkit-line-clamp", "unset");
+
+  // A name that already sits on one line keeps the size the header was designed around.
+  text.style.whiteSpace = "nowrap";
+  text.style.fontSize = `${maxFontPx}px`;
+  const fitsOnOneLine = text.scrollWidth <= availableWidth + 1;
+  text.style.removeProperty("white-space");
+
+  let fitted = maxFontPx;
+  if (!fitsOnOneLine) {
+    const fitsAt = (fontPx: number) => {
+      text.style.fontSize = `${fontPx}px`;
+      const lineBudget = fontPx * titleFitLineHeight * titleFitMaxLines;
+      return (
+        text.scrollHeight <= Math.min(availableHeight, lineBudget) + 1 && text.scrollWidth <= availableWidth + 1
+      );
+    };
+
+    let tooSmall = titleFitMinFontPx;
+    let tooLarge = maxFontPx;
+    while (tooLarge - tooSmall > 0.5) {
+      const middle = (tooSmall + tooLarge) / 2;
+      if (fitsAt(middle)) {
+        tooSmall = middle;
+      } else {
+        tooLarge = middle;
+      }
+    }
+    // Names too long to fit even at the floor fall back to the two-line clamp and its ellipsis.
+    fitted = tooSmall;
+  }
+
+  // Round down only: a size above the one that measured as fitting can spill onto a third line.
+  text.style.fontSize = `${Math.floor(fitted * 100) / 100}px`;
+  text.style.removeProperty("display");
+  text.style.removeProperty("-webkit-line-clamp");
+}
+
+function ProductionTitleField({ value, placeholder, onChange, ariaLabel }: ProductionTitleFieldProps) {
+  const [typing, setTyping] = useState(false);
+  const inputRef = useRef<HTMLInputElement | null>(null);
+  const boxRef = useRef<HTMLDivElement | null>(null);
+  const textRef = useRef<HTMLSpanElement | null>(null);
+
+  useLayoutEffect(() => {
+    const input = inputRef.current;
+    const box = boxRef.current;
+    const text = textRef.current;
+    // While the field is being typed in the input shows its own text at the header size.
+    if (typing || !input || !box || !text) {
+      return;
+    }
+
+    const refit = () => fitProductionTitle(box, text, input);
+    refit();
+
+    const observers: { disconnect: () => void }[] = [];
+    if (typeof ResizeObserver !== "undefined") {
+      const sizeObserver = new ResizeObserver(refit);
+      sizeObserver.observe(box);
+      observers.push(sizeObserver);
+    }
+    if (typeof MutationObserver !== "undefined") {
+      // Font, theme, and display-mode switches change the type without changing the box size.
+      const designObserver = new MutationObserver(refit);
+      designObserver.observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ["data-font", "data-theme", "data-mode", "data-display", "data-type-scale"]
+      });
+      observers.push(designObserver);
+    }
+    return () => observers.forEach((observer) => observer.disconnect());
+  }, [value, placeholder, typing]);
+
+  return (
+    <div className="v4-title-field">
+      <input
+        ref={inputRef}
+        className="v4-title-input"
+        aria-label={ariaLabel}
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        onFocus={() => setTyping(true)}
+        onBlur={() => setTyping(false)}
+        placeholder={placeholder}
+      />
+      <div className="v4-title-fit" ref={boxRef} aria-hidden="true">
+        <span
+          ref={textRef}
+          className={`v4-title-fit-text ${value ? "" : "v4-title-fit-empty"}`.trim()}
+        >
+          {value || placeholder}
+        </span>
+      </div>
+    </div>
   );
 }
 
@@ -2427,11 +2555,11 @@ function App() {
         </div>
         <div className="v4-title-block">
           <p className="eyebrow">Production Name</p>
-          <input
-            className="v4-title-input"
+          <ProductionTitleField
             value={activeProduction.title}
-            onChange={(event) => updateField("title", event.target.value)}
             placeholder="Production name"
+            ariaLabel="Production name"
+            onChange={(next) => updateField("title", next)}
           />
           <div className="header-meta">
             <span>

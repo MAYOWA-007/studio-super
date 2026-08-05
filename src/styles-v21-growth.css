@@ -11,6 +11,54 @@
   border: 0 !important;
 }
 
+/* Header production name: the resting text is scaled to fill the name area, wrapping to two lines. */
+.v4-title-field {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+}
+
+.v4-title-fit {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.v4-title-fit-text {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  flex: 1 1 auto;
+  min-width: 0;
+  max-height: 100%;
+  overflow: hidden;
+  color: var(--readable-text, var(--text));
+  /* titleFitLineHeight in App.tsx measures against this value. */
+  line-height: 1.14;
+  /* Matches the resting alignment the input gets from text-align-last. */
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.v4-title-fit-empty {
+  color: var(--readable-soft, var(--muted));
+}
+
+/* The input stays focusable, labelled, and editable; only its own glyphs wait for focus. */
+.v4-title-field input.v4-title-input:not(:focus),
+.v4-title-field input.v4-title-input:not(:focus)::placeholder {
+  color: transparent !important;
+  -webkit-text-fill-color: transparent;
+}
+
+.v4-title-field input.v4-title-input:focus ~ .v4-title-fit {
+  opacity: 0;
+}
+
 html[data-type-scale="large"] {
   font-size: 112.5%;
 }
