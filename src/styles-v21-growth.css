@@ -59,6 +59,105 @@
   opacity: 0;
 }
 
+/*
+ * Target panel: on shorter windows the panel's content is taller than the panel, and flex shrink
+ * took it out of the card head — the clock collapsed to zero height and drew behind the control
+ * strip while the stat tiles fell out the bottom of a panel that cannot scroll. Hold the head at
+ * its own height and let the panel scroll the remainder.
+ */
+.v4-shell .target-panel {
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--text) 34%, transparent) color-mix(in srgb, var(--text) 8%, transparent);
+}
+
+.v4-shell .target-panel > .v4-card-head,
+.v4-shell .target-panel > .studio-control-strip,
+.v4-shell .target-panel > .v4-clock-strip,
+.v4-shell .target-panel > .v4-stat-grid {
+  flex: 0 0 auto;
+}
+
+/* Three fixed columns squeezed "11:05:38 AM" into 69px on a narrow panel; fit the columns instead. */
+html[data-theme][data-mode] .v4-shell .target-panel .target-stat-grid {
+  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+}
+
+/* Buttons inherit overflow-wrap: anywhere, which broke short labels as "Studi/o". */
+html[data-theme][data-mode] .v4-shell .studio-control-strip button,
+html[data-theme][data-mode] .v4-shell .display-mode-controls button,
+html[data-theme][data-mode] .v4-shell .display-settings-grid button,
+html[data-theme][data-mode] .v4-shell .v4-tabs button,
+html[data-theme][data-mode] .v4-shell .event-button span {
+  overflow-wrap: normal;
+  word-break: normal;
+}
+
+/*
+ * Quick Log: the group used to stretch its title and its button grid by equal amounts,
+ * which parked a band of dead space under every section label. Give the leftover height
+ * to the buttons instead, and keep extra rows reachable when an operator adds buttons.
+ */
+.v4-shell .quick-button-group {
+  grid-template-rows: auto minmax(0, 1fr);
+}
+
+.v4-shell .quick-button-group .v4-event-grid {
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--text) 34%, transparent) color-mix(in srgb, var(--text) 8%, transparent);
+}
+
+/* Export holds a single field now, so stop reserving two empty rows below it. */
+.v4-shell .v4-export-fields {
+  grid-template-rows: none;
+  grid-auto-rows: minmax(0, 1fr);
+}
+
+/* Export format buttons: fit the columns to the label so "Markdown" stops breaking as "Markdow/n". */
+html[data-theme][data-mode] .v4-shell .v4-export-buttons {
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+}
+
+/* Panels that scroll internally show their scrollbar rather than an overlay that only appears mid-scroll. */
+.v4-shell .quick-button-list,
+.v4-shell .quick-editor-panel,
+.v4-shell .v4-production-list,
+.v4-shell .app-settings-page,
+.v4-shell .design-menu-panel {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--text) 34%, transparent) color-mix(in srgb, var(--text) 8%, transparent);
+}
+
+/*
+ * App Settings placed its cards at the start of their row while sizing them to content, so the
+ * quick-button card grew past its row and the card below painted over its last rows. Bind the
+ * card to its row and let the list inside it do the scrolling.
+ */
+.v4-shell .app-settings-page > .quick-button-settings {
+  align-self: stretch;
+  overflow: hidden;
+}
+
+/*
+ * One quick-button row per line spent 630px on a short label and pushed most of the list out of
+ * view. Flow the rows into as many columns as the panel can hold, down to one on narrow screens.
+ */
+html[data-theme][data-mode] .v4-shell .quick-editor-panel .quick-button-list {
+  /* styles-v8-final.css pins a single column with !important. */
+  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)) !important;
+}
+
+/*
+ * A row cut in half by the panel edge reads as a broken card. Fade the cut edge instead:
+ * the mask sits on the panel box, so a list short enough to fit only ever fades empty space.
+ */
+.v4-shell .quick-button-list,
+.v4-shell .v4-production-list {
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 14px), transparent);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 14px), transparent);
+}
+
 html[data-type-scale="large"] {
   font-size: 112.5%;
 }
@@ -413,6 +512,12 @@ html[data-motion="reduced"] *::after {
   .session-stage-list li.active {
     outline: 3px solid Highlight;
     outline-offset: 2px;
+  }
+
+  .v4-shell .quick-button-list,
+  .v4-shell .v4-production-list {
+    -webkit-mask-image: none;
+    mask-image: none;
   }
 }
 

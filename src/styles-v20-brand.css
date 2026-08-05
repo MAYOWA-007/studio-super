@@ -60,6 +60,30 @@ html[data-theme][data-mode] .v4-shell .studio-super-wordmark-header {
   }
 }
 
+/*
+ * The column minimums above add up to a 1350px topbar, so windows from 1181px to
+ * 1380px used to push the operator chip and the right edge of every page outside the
+ * shell, which clips with no way to scroll back. Rebalance the same four columns for
+ * that band and let the action row compress instead.
+ */
+@media (min-width: 1181px) and (max-width: 1380px) and (pointer: fine) {
+  html[data-theme][data-mode] .v4-shell .v4-topbar {
+    grid-template-columns:
+      minmax(130px, 0.6fr)
+      minmax(170px, 0.85fr)
+      minmax(230px, 1.15fr)
+      minmax(330px, 1.9fr) !important;
+  }
+
+  html[data-theme][data-mode] .v4-shell .topbar-actions {
+    grid-template-columns:
+      minmax(80px, 0.34fr)
+      minmax(86px, 0.4fr)
+      minmax(130px, 0.58fr)
+      minmax(140px, 0.68fr) !important;
+  }
+}
+
 @media (max-width: 1180px), (pointer: coarse) {
   html[data-theme][data-mode] .v4-shell .studio-super-wordmark-header {
     width: min(238px, 82vw);
